@@ -519,6 +519,7 @@ mark{background:rgba(245,158,11,.38);color:inherit;border-radius:4px;padding:0 2
 .tkhome b,.tkhome small,.tkhome .chev,.tkhome .res-ic{color:#fff!important}
 .tkhome .res-ic{background:rgba(255,255,255,.2)!important}
 </style>
+<link rel="stylesheet" href="account/account.css">
 </head>
 <body>
 <div id="app">
@@ -1143,7 +1144,7 @@ function gzipInflate(data) {
 if (typeof module !== 'undefined' && module.exports) { module.exports = { gzipInflate: gzipInflate }; }
 </script>
 <script>
-window.__QB_VER='2.2.0';
+window.__QB_VER='2.3.0';
 (function(){
   function note(m){try{localStorage.setItem('sqx_lastError',JSON.stringify({m:String(m).slice(0,300),t:Date.now()}));}catch(e){}}
   window.addEventListener('error',function(e){note(e.message);var t=document.getElementById('toast');if(t){t.textContent='Something went wrong. Your progress is safe.';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}});
@@ -2592,6 +2593,9 @@ window.__QB_VER='2.2.0';
   init();
 })();
 </script>
+<script src="account/config.js"></script>
+<script src="account/sync-merge.js"></script>
+<script src="account/account.js"></script>
 <script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>

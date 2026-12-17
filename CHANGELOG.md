@@ -7,3 +7,6 @@
 - Bottom navigation, master search with filters, Settings, backup/restore, new icon
 ## 1.0
 - SSC + RRB question bank, practice, mock tests, daily practice with streak
+
+## 2.3.0
+- Optional account (email + password) with progress sync via Supabase; delete account; privacy policy updated

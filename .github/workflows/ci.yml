@@ -13,3 +13,4 @@ jobs:
           node-version: 20
       - run: node tests/check.js
       - run: node tests/toolkit-check.js
+      - run: node tests/account-check.js
