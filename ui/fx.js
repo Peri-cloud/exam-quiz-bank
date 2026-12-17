@@ -3,7 +3,7 @@
   'use strict';
   var ctx = null, master = null, last = {};
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function soundOn() { try { var s = JSON.parse(localStorage.getItem('sqx_settings') || '{}'); return s.snd !== false; } catch (e) { return true; } }
+  function soundOn() { return false; } /* sound removed by request */
   function ac() {
     if (!ctx) {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;

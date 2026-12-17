@@ -775,7 +775,6 @@ mark{background:rgba(245,158,11,.38);color:inherit;border-radius:4px;padding:0 2
       <div class="srow"><span data-nt="sDaily">Daily questions</span><div class="seg" id="sg-daily"></div></div>
       <div class="srow"><span data-nt="sAuto">Show solution automatically</span><button class="sw" id="sw-auto" role="switch"></button></div>
       <div class="srow"><span data-nt="sVib">Vibration</span><button class="sw" id="sw-vib" role="switch"></button></div>
-      <div class="srow"><span data-nt="sSnd">Sound</span><button class="sw" id="sw-snd" role="switch"></button></div>
       <div class="srow"><span><span data-nt="sPre">Prepare search in background</span><small data-nt="sPreD">Faster first search, uses more memory</small></span><button class="sw" id="sw-pre" role="switch"></button></div>
     </div>
 
@@ -1146,7 +1145,7 @@ function gzipInflate(data) {
 if (typeof module !== 'undefined' && module.exports) { module.exports = { gzipInflate: gzipInflate }; }
 </script>
 <script>
-window.__QB_VER='2.6.0';
+window.__QB_VER='2.6.1';
 (function(){
   function note(m){try{localStorage.setItem('sqx_lastError',JSON.stringify({m:String(m).slice(0,300),t:Date.now()}));}catch(e){}}
   window.addEventListener('error',function(e){note(e.message);var t=document.getElementById('toast');if(t){t.textContent='Something went wrong. Your progress is safe.';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}});
@@ -2502,7 +2501,6 @@ window.__QB_VER='2.6.0';
       function (v) { DAILY_N = v; sset('dailyN', v); paintDaily(); paintSettings(); });
     swRow('#sw-auto', 'autoSol', true);
     swRow('#sw-vib', 'vib', true, function (v) { window.__qbVib = v; if (v) buzz(20); });
-    swRow('#sw-snd', 'snd', true, function (v) { if (v) beep(true); });
     swRow('#sw-pre', 'preIdx', true, function (v) { if (v) buildIndex(); });
     $('#sb-install').classList.toggle('hidden', !deferredInstall);
     $('#st-about').textContent = TOTALQ + ' questions \u00B7 ' + M.length + ' tests \u00B7 v' + (window.__QB_VER || '2');
