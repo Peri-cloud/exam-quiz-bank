@@ -30,3 +30,6 @@
 
 ## 2.7.1
 - Set new password screen for reset-email links
+
+## 2.7.2
+- Reset and sign-up emails now carry the app address (redirect_to), fixing links that landed on the bare github.io root

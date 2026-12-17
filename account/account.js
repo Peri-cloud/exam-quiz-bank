@@ -89,6 +89,12 @@
 
   /* ---------- auth actions ---------- */
   function msg(t, ok) { var m = $('#qa-msg', box); if (m) { m.textContent = t || ''; m.className = 'qa-msg' + (ok ? ' ok' : ''); } }
+  /* where reset/confirm links should return: the app's own address (https only; the APK uses the public site) */
+  function siteUrl() {
+    var L = location, base = L.origin + L.pathname;
+    if (/^https?:$/.test(L.protocol) && L.hostname !== 'localhost' && L.hostname !== '127.0.0.1' && L.protocol === 'https:') return base.replace(/index\.html$/, '');
+    return 'https://peri-cloud.github.io/exam-quiz-bank/';
+  }
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
   function submit() {
     if (mode === 'new') {
@@ -107,13 +113,13 @@
     if (!validEmail(email)) return msg('Enter a valid email');
     if (mode === 'reset') {
       msg('Sending\u2026', true);
-      return call('/auth/v1/recover', { method: 'POST', headers: hdr(), body: JSON.stringify({ email: email }) })
+      return call('/auth/v1/recover?redirect_to=' + encodeURIComponent(siteUrl()), { method: 'POST', headers: hdr(), body: JSON.stringify({ email: email }) })
         .then(function () { msg('If that email has an account, a reset link was sent.', true); }, function (e) { msg(e.message); });
     }
     if (pw.length < 6) return msg('Password must be at least 6 characters');
     msg('Please wait\u2026', true);
     var up = mode === 'up';
-    call(up ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', headers: hdr(), body: JSON.stringify({ email: email, password: pw }) })
+    call(up ? '/auth/v1/signup?redirect_to=' + encodeURIComponent(siteUrl()) : '/auth/v1/token?grant_type=password', { method: 'POST', headers: hdr(), body: JSON.stringify({ email: email, password: pw }) })
       .then(function (j) {
         if (!j.access_token) { msg('Account created. Check your email to confirm, then sign in.', true); mode = 'in'; return; }
         saveSess(j); close(); paint(); toast('Signed in'); sync(false);
