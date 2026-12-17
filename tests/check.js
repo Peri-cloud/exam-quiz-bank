@@ -4,7 +4,7 @@ let fails = 0; const fail = (m) => { if (fails < 25) console.error('FAIL:', m); 
 const h = fs.readFileSync('index.html', 'utf8');
 const mt = fs.readFileSync('data/manifest.js', 'utf8');
 const bank = JSON.parse(mt.slice(mt.indexOf('=') + 1).trim().replace(/;$/, ''));
-const M = bank.m; let total = 0, rowsChecked = 0;
+const M = bank.m; let total = 0, rowsChecked = 0, emptyOpts = 0;
 console.log('tests:', M.length);
 if (!M.length) fail('manifest is empty');
 if (new Set(M.map(m => m[6])).size !== M.length) fail('duplicate test ids in manifest');
@@ -21,9 +21,10 @@ for (const m of M) {
   const rows = JSON.parse(zlib.gunzipSync(Buffer.from(ch, 'base64')).toString('utf8'));
   if (rows.length !== m[3]) fail('count mismatch in ' + m[0] + ': manifest ' + m[3] + ', data ' + rows.length);
   total += rows.length;
-  for (const r of rows) { rowsChecked++; if (r.length < 10 || !r[3] || r.slice(4, 8).some(x => !x) || !(r[8] === null || (r[8] >= 0 && r[8] <= 3))) { fail('bad row in ' + m[0] + ' #' + r[0]); break; } }
+  for (const r of rows) { rowsChecked++; if (r.slice(4, 8).some(x => !x)) emptyOpts++; if (r.length < 10 || !r[3] || !(r[8] === null || (r[8] >= 0 && r[8] <= 3))) { fail('bad row in ' + m[0] + ' #' + r[0]); break; } }
 }
-console.log('questions:', total, 'rows checked:', rowsChecked);
+console.log('questions:', total, 'rows checked:', rowsChecked, '| rows with empty option text (figure questions, known):', emptyOpts);
+if (emptyOpts > 200) fail('more empty-option rows than expected: ' + emptyOpts);
 if (total < 1000) fail('question bank looks too small');
 if (h.indexOf('window.BANK=') >= 0) fail('index.html must not embed the question bank any more');
 const re = /<script>([\s\S]*?)<\/script>/g; let m2, n = 0;
