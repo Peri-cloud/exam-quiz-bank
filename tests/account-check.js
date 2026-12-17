@@ -23,4 +23,6 @@ const cfg = fs.readFileSync('account/config.js', 'utf8'); ok(!/service_role|sb_s
 const html = fs.readFileSync('index.html', 'utf8'); ok(html.includes('account/account.js') && fs.readFileSync('sw.js', 'utf8').includes('account/account.js'), 'wiring');
 ok(html.includes('account/exit.js') && fs.readFileSync('sw.js', 'utf8').includes('account/exit.js'), 'exit wiring');
 ok(/flush:/.test(fs.readFileSync('account/account.js', 'utf8')), 'flush exported');
+const acc = fs.readFileSync('account/account.js', 'utf8');
+ok(/type=recovery/.test(acc) && /method: 'PUT'/.test(acc) && /Set new password/.test(acc), 'password recovery flow present');
 console.log('account checks done, failures:', fails); process.exit(fails ? 1 : 0);
