@@ -91,6 +91,18 @@
   function msg(t, ok) { var m = $('#qa-msg', box); if (m) { m.textContent = t || ''; m.className = 'qa-msg' + (ok ? ' ok' : ''); } }
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
   function submit() {
+    if (mode === 'new') {
+      var n1 = $('#qa-pw', box).value, n2 = $('#qa-pw2', box).value;
+      if (n1.length < 6) return msg('Password must be at least 6 characters');
+      if (n1 !== n2) return msg('The two passwords do not match');
+      if (!recTok) return msg('This link has expired. Request a new reset email.');
+      msg('Saving\u2026', true);
+      return call('/auth/v1/user', { method: 'PUT', headers: hdr(recTok.access_token), body: JSON.stringify({ password: n1 }) })
+        .then(function (u) {
+          saveSess({ access_token: recTok.access_token, refresh_token: recTok.refresh_token, expires_in: Number(recTok.expires_in) || 3600, user: u });
+          recTok = null; lset('qbauth_skip', 1); close(); paint(); toast('Password updated. You are signed in.'); sync(false);
+        }, function (e) { msg(e.message); });
+    }
     var email = $('#qa-email', box).value.trim(), pw = ($('#qa-pw', box) || {}).value || '';
     if (!validEmail(email)) return msg('Enter a valid email');
     if (mode === 'reset') {
@@ -118,6 +130,14 @@
   function open(m) { mode = m || 'in'; renderBox(); ov.classList.add('open'); setTimeout(function () { var e = $('#qa-email', box); if (e) e.focus(); }, 80); }
   function close() { ov.classList.remove('open'); }
   function renderBox() {
+    if (mode === 'new') {
+      box.innerHTML = '<div class="qa-row"><h2>Set new password</h2></div><p style="margin:0;color:var(--mut);font-size:13px">Choose a new password for your account.</p>' +
+        '<label>New password</label><input class="qa-in" id="qa-pw" type="password" autocomplete="new-password">' +
+        '<label>Repeat password</label><input class="qa-in" id="qa-pw2" type="password" autocomplete="new-password">' +
+        '<div class="qa-msg" id="qa-msg" role="status"></div><button class="btn primary" id="qa-go">Save password</button>';
+      $('#qa-go', box).onclick = submit; box.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
+      return;
+    }
     var t = { in: 'Sign in', up: 'Create account', reset: 'Reset password' }[mode];
     box.innerHTML = '<div class="qa-row"><h2>' + t + '</h2><button class="icon-btn" id="qa-x" aria-label="Close">\u2715</button></div>' +
       '<p class="tk-muted" style="margin:0;color:var(--mut);font-size:13px">An account only syncs your progress between devices. The app works without one.</p>' +
@@ -156,6 +176,18 @@
         '<div class="qa-btns"><button class="btn primary" data-q="in">Sign in</button><button class="btn ghost" data-q="up">Create account</button></div>';
     }
   }
+  /* password-reset link: Supabase returns to the site with #access_token=...&type=recovery */
+  var recTok = null;
+  function handleRecovery() {
+    var h = location.hash || '';
+    if (h.length < 2 || !/(type=recovery|error=)/.test(h)) return false;
+    var p = {};
+    h.slice(1).split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) { try { p[decodeURIComponent(x.slice(0, i))] = decodeURIComponent(x.slice(i + 1).replace(/\+/g, ' ')); } catch (e) {} } });
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (p.type === 'recovery' && p.access_token) { recTok = p; open('new'); return true; }
+    if (p.error) { setTimeout(function () { toast('That reset link has expired. Request a new one.'); open('reset'); }, 600); return true; }
+    return false;
+  }
   function init() {
     ov = document.createElement('div'); ov.className = 'qa-ov';
     box = document.createElement('div'); box.className = 'qa-box'; ov.appendChild(box); document.body.appendChild(ov);
@@ -170,8 +202,9 @@
         clearTimeout(dt); dt = setTimeout(function () { sync(false); }, 8000);
       }
     };
+    var rec = handleRecovery();
     if (sess) { setTimeout(function () { sync(false); }, 2500); }
-    else if (!lget('qbauth_skip', 0)) { setTimeout(function () { if (!lget('qbauth_skip', 0) && !sess) open('in'); }, 3500); }
+    else if (!rec && !lget('qbauth_skip', 0)) { setTimeout(function () { if (!lget('qbauth_skip', 0) && !sess) open('in'); }, 3500); }
     setInterval(function () { if (sess && !document.hidden) sync(false); }, 60000);
     document.addEventListener('visibilitychange', function () { if (document.hidden && sess) sync(false); });
     window.addEventListener('online', function () { if (sess) sync(false); });

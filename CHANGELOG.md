@@ -27,3 +27,6 @@
 
 ## 2.7.0
 - Auto-sync 8 s after any progress change; periodic sync every 60 s
+
+## 2.7.1
+- Set new password screen for reset-email links
