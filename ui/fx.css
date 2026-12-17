@@ -1,0 +1,42 @@
+/* Motion polish. Everything is disabled by the app's prefers-reduced-motion rule. */
+@keyframes qbRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes qbPop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1)}}
+@keyframes qbShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes qbSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes qbShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
+@keyframes qbGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.0)}50%{box-shadow:0 0 0 7px rgba(34,197,94,.22)}}
+.screen.active{animation:qbRise .28s cubic-bezier(.2,.8,.2,1)}
+.opt.wrong{animation:qbShake .38s}
+.opt.correct{animation:qbPop .32s,qbGlow .7s}
+.qa-ov.open .qa-box,.modal.open .sheet,.modal.open .dialog{animation:qbSheet .26s cubic-bezier(.2,.8,.2,1)}
+.tkhome{position:relative;overflow:hidden}
+.tkhome::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:qbShine 4.5s ease-in-out infinite;pointer-events:none}
+.tk-list>*,.tk-tiles>*,.mlist>*{animation:qbRise .34s cubic-bezier(.2,.8,.2,1) both}
+.tk-list>*:nth-child(2),.tk-tiles>*:nth-child(2),.mlist>*:nth-child(2){animation-delay:.04s}
+.tk-list>*:nth-child(3),.tk-tiles>*:nth-child(3),.mlist>*:nth-child(3){animation-delay:.08s}
+.tk-list>*:nth-child(4),.tk-tiles>*:nth-child(4),.mlist>*:nth-child(4){animation-delay:.12s}
+.tk-list>*:nth-child(5),.tk-tiles>*:nth-child(5),.mlist>*:nth-child(5){animation-delay:.16s}
+.tk-list>*:nth-child(6),.tk-tiles>*:nth-child(6),.mlist>*:nth-child(6){animation-delay:.2s}
+.tk-list>*:nth-child(n+7),.tk-tiles>*:nth-child(n+7),.mlist>*:nth-child(n+7){animation-delay:.24s}
+.tk-hero{position:relative;animation:qbPop .4s both}
+.tk-ring{position:absolute;right:14px;top:14px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);}
+.tk-ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#5b3fd6}
+.tk-ring b,.tk-ring span{position:relative;z-index:1;display:block;line-height:1.1}
+.tk-ring b{font-size:17px}.tk-ring span{font-size:9.5px;opacity:.85;margin-top:-14px}
+.tk-tile .em{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 6px 14px rgba(79,70,229,.3);margin-bottom:4px}
+.tk-tile .em svg{width:22px;height:22px}
+.tk-tile{transition:transform .15s,box-shadow .15s,border-color .15s}
+.tk-tile:hover{border-color:var(--pri)}
+.tk-row{transition:transform .12s,border-color .15s}
+.tk-row:active{transform:scale(.98)}
+.tk-q{animation:qbPop .3s both}
+.tk-a{animation:qbPop .3s both}
+.tk-a.bad{animation:qbShake .38s}
+.tk-score{animation:qbPop .5s both}
+.tk-fb{animation:qbRise .22s both}
+.chip{transition:background .15s,color .15s,border-color .15s,transform .12s}
+.chip:active{transform:scale(.94)}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary:active{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){.tkhome::after{display:none}}

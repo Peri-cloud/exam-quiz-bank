@@ -1,0 +1,18 @@
+/* Account / login UI - uses the app's theme variables */
+.qa-card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:8px}
+.qa-card h3{margin:0;font-size:15px}
+.qa-card p{margin:0;font-size:13px;color:var(--mut);line-height:1.5}
+.qa-btns{display:flex;gap:8px;flex-wrap:wrap}
+.qa-btns .btn{min-height:44px;flex:1 1 120px}
+.qa-ov{position:fixed;inset:0;z-index:90;background:rgba(10,12,25,.6);display:none;align-items:flex-end;justify-content:center}
+.qa-ov.open{display:flex}
+.qa-box{width:100%;max-width:520px;background:var(--bg);color:var(--text);border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto}
+@media(min-width:600px){.qa-ov{align-items:center}.qa-box{border-radius:22px}}
+.qa-box h2{margin:0;font-size:19px}
+.qa-box label{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.qa-in{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
+.qa-in:focus{outline:none;border-color:var(--pri)}
+.qa-msg{font-size:13px;min-height:18px;color:var(--bad)}
+.qa-msg.ok{color:var(--ok)}
+.qa-link{color:var(--pri);font-weight:800;font-size:13.5px;padding:6px 2px}
+.qa-row{display:flex;justify-content:space-between;align-items:center}
