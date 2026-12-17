@@ -9,6 +9,7 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function toast(m) { if (Q.toast) Q.toast(m); }
+  function fx(n) { try { if (window.QBFX) window.QBFX.play(n); } catch (e) {} }
   function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   var prog = ldb('prog', {}), nb = ldb('nb', []), sess = ldb('sess', []);
@@ -73,6 +74,7 @@
     var p = prog[c.id] || (prog[c.id] = { o: 0, b: 0, ms: 0, n: 0 });
     if (ok) p.o++; else p.b++;
     p.ms += ms; p.n++; p.l = Date.now();
+    fx(ok ? 'ok' : 'bad');
     if (!ok && nb.indexOf(c.id) < 0) { nb.push(c.id); sdb('nb', nb); }
     sdb('prog', prog);
   }
@@ -127,9 +129,22 @@
 
   /* ---------------- views ---------------- */
   var VIEWS = {};
+  var SVGH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var ICO = {
+    numbers: SVGH + '<path d="M5 5l6 6M11 5l-6 6"/><path d="M14 8h6M14 17h6M17 14v6"/><path d="M5 17h6"/></svg>',
+    fractions: SVGH + '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5L5 19"/></svg>',
+    short: SVGH + '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    vedic: SVGH + '<path d="M6 5h12L10 12l8 7H6"/></svg>',
+    formulas: SVGH + '<path d="M16 4h-6a3 3 0 0 0-3 3v10"/><path d="M5 12h8"/><path d="M14 17l5 3M19 17l-5 3"/></svg>',
+    revise: SVGH + '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+    speed: SVGH + '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+    notebook: SVGH + '<path d="M12 3l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.4l6-.9z"/></svg>'
+  };
   VIEWS.hub = function () {
     setTitle('Maths Toolkit');
     var att = 0, ok = 0, k; for (k in prog) { att += (prog[k].o || 0) + (prog[k].b || 0); ok += prog[k].o || 0; }
+    var allc = buildCards(), mst = 0; allc.forEach(function (c) { var q = prog[c.id]; if (q && (q.o || 0) >= 3 && (q.o || 0) > (q.b || 0)) mst++; });
+    var mastery = Math.round(mst / allc.length * 100);
     var tiles = [['numbers', '\u00D7', 'Number Memory', 'Tables, squares, cubes, roots, powers, primes'],
       ['fractions', '%', 'Percentage & Fraction Library', 'Conversions, recurring decimals, percent topics'],
       ['short', '\u26A1', 'Calculation Shortcuts', 'Multiplication, division, add, subtract, estimate'],
@@ -139,8 +154,8 @@
       ['speed', '\u23F1', 'Speed Practice', 'Timed calculation drills'],
       ['notebook', '\u2605', 'Review Notebook', nb.length + ' saved items']];
     body.innerHTML = '<div class="tk-hero"><h2>Maths Toolkit</h2><p>Formulas, mental maths, Vedic methods and number memory. Works offline.</p>' +
-      '<div class="tk-hs"><div><b>' + att + '</b>answers</div><div><b>' + (att ? Math.round(ok / att * 100) + '%' : '\u2013') + '</b>accuracy</div><div><b>' + nb.length + '</b>in notebook</div></div></div>' +
-      '<div class="tk-tiles">' + tiles.map(function (t) { return '<button class="tk-tile" data-a="go|' + t[0] + '"><span class="em">' + t[1] + '</span><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="tk-ring" style="--p:' + mastery + '"><b>' + mastery + '%</b><span>mastered</span></div><div class="tk-hs"><div><b>' + att + '</b>answers</div><div><b>' + (att ? Math.round(ok / att * 100) + '%' : '\u2013') + '</b>accuracy</div><div><b>' + nb.length + '</b>in notebook</div></div></div>' +
+      '<button class="btn primary big" data-a="quick">\u26A1 Quick drill \u00B7 10 mixed</button><div class="tk-tiles">' + tiles.map(function (t) { return '<button class="tk-tile" data-a="go|' + t[0] + '"><span class="em">' + (ICO[t[0]] || t[1]) + '</span><b>' + esc(t[2]) + '</b><small>' + esc(t[3]) + '</small></button>'; }).join('') + '</div>' +
       '<button class="tk-row" data-a="go|stats"><span>Progress & backup<small>Accuracy, speed, weak topics, export and restore</small></span><span>\u203A</span></button>';
   };
   var NUMREF = [['tables', 'Multiplication tables 1\u201330', 'table'], ['squares', 'Squares 1\u2013100', 'square'], ['cubes', 'Cubes 1\u201330', 'cube'], ['sqrt', 'Square roots of perfect squares', 'root'],
@@ -335,9 +350,10 @@
     var c = S.list[S.i], ms = Date.now() - S.cs;
     rec(c, ok, ms); S.nAns++; S.ms += ms;
     if (ok) S.ok++; else { S.bad++; S.wrong.push(c.id); }
+    S.streak = ok ? (S.streak || 0) + 1 : 0;
     var last = S.i >= S.list.length - 1;
     var act = $('#tk-act');
-    act.innerHTML = '<div class="tk-a' + (ok ? '' : ' bad') + (c.a.length > 24 ? ' long' : '') + '">' + (ok ? '\u2713 Correct \u2014 ' : (timeout ? 'Time up \u2014 ' : '\u2717 Answer: ')) + esc(c.a) + '</div>' +
+    act.innerHTML = '<div class="tk-a' + (ok ? '' : ' bad') + (c.a.length > 24 ? ' long' : '') + '">' + (ok ? '\u2713 Correct' + (S.streak >= 3 ? ' \u00B7 \uD83D\uDD25 ' + S.streak + ' in a row' : '') + ' \u2014 ' : (timeout ? 'Time up \u2014 ' : '\u2717 Answer: ')) + esc(c.a) + '</div>' +
       (user != null && !ok ? '<p class="tk-muted">Your answer: ' + esc(user) + '</p>' : '') + (c.h ? '<p class="tk-muted">' + esc(c.h) + '</p>' : '') +
       '<button class="btn primary big" id="tk-next" data-a="next">' + (last ? 'Finish' : 'Next') + '</button>';
     var nx = $('#tk-next'); if (nx) nx.focus();
@@ -354,15 +370,16 @@
     sess.push({ t: Date.now(), m: S.o.mode, n: S.nAns, ok: S.ok, avg: S.nAns ? Math.round(S.ms / S.nAns) : 0 });
     sess = sess.slice(-60); sdb('sess', sess);
   }
-  function finish() { S.done = true; saveSession(); render(); }
+  function finish() { S.done = true; saveSession(); fx('done'); render(); }
   function renderSummary() {
     setTitle('Session complete'); stopT();
-    var n = S.nAns, h = '<div class="tk-score">' + S.ok + '/' + (S.mode === 'learn' ? S.list.length : n) + '</div>';
+    var n = S.nAns, h = '<div class="tk-score"><span class="tk-cu" data-to="' + S.ok + '">' + S.ok + '</span>/' + (S.mode === 'learn' ? S.list.length : n) + '</div>';
     if (S.mode === 'learn') h = '<div class="tk-score">' + S.list.length + ' reviewed</div>';
     h += '<p class="tk-muted" style="text-align:center">' + (n ? 'Accuracy ' + Math.round(S.ok / n * 100) + '% \u00B7 average ' + (S.ms / n / 1000).toFixed(1) + ' s per answer' : 'Learning session') + '</p>';
     if (S.wrong.length) h += '<div class="tk-sec"><h3>To revise</h3>' + S.wrong.map(function (id) { var c = BYID[id]; return c ? '<p>' + esc(c.q) + ' = <b>' + esc(c.a) + '</b></p>' : ''; }).join('') + '</div>';
     h += '<div class="tk-btns">' + (S.wrong.length ? '<button class="btn primary" data-a="redo">Practise mistakes</button>' : '') + '<button class="btn ghost" data-a="again">New session</button></div>';
     body.innerHTML = h;
+    if (window.QBFX) { var cu = $('.tk-cu'); if (cu) window.QBFX.countUp(cu, cu.getAttribute('data-to')); if (n && S.ok / n >= 0.8) window.QBFX.confetti(); }
   }
 
   /* ---------------- actions ---------------- */
@@ -415,12 +432,13 @@
       case 'cc': cfg.cat = parts[0]; sdb('cfg', cfg); render(); break;
       case 'cs': cfg.scat = parts[0]; sdb('cfg', cfg); render(); break;
       case 'ctype': cfg.type = !cfg.type; sdb('cfg', cfg); render(); break;
+      case 'quick': startSession({ mode: 'recall', kinds: KIND_OF.mix, lvl: cfg.lvl, n: 10 }); break;
       case 'start': startSession({ mode: cfg.mode, kinds: KIND_OF[cfg.cat], lvl: cfg.lvl, n: cfg.n }); break;
       case 'startspeed': startSession({ mode: 'timed', kinds: KIND_OF[cfg.scat], lvl: cfg.lvl, n: cfg.n, numOnly: true }); break;
       case 'learnnext': if (S) { var lc = S.list[S.i]; var lp = prog[lc.id] || (prog[lc.id] = { o: 0, b: 0, ms: 0, n: 0 }); lp.s = (lp.s || 0) + 1; sdb('prog', prog); S.nAns += 0; nextCard(); } break;
       case 'flip': if (S && !S.ans) { S.rms = Date.now() - S.cs; var fc = S.list[S.i]; $('#tk-act').innerHTML = '<div class="tk-a' + (fc.a.length > 24 ? ' long' : '') + '">' + esc(fc.a) + '</div>' + (fc.h ? '<p class="tk-muted">' + esc(fc.h) + '</p>' : '') + '<div class="tk-btns" style="margin-top:10px"><button class="btn ghost" data-a="rem|0">\u2717 Forgot</button><button class="btn primary" data-a="rem|1">\u2713 Remembered</button></div>'; } break;
       case 'reveal': if (S && !S.ans) { S.rms = Date.now() - S.cs; var rc = S.list[S.i]; $('#tk-act').innerHTML = '<div class="tk-a' + (rc.a.length > 24 ? ' long' : '') + '">' + esc(rc.a) + '</div>' + (rc.h ? '<p class="tk-muted">' + esc(rc.h) + '</p>' : '') + '<div class="tk-btns" style="margin-top:10px"><button class="btn ghost" data-a="rem|0">\u2717 Forgot</button><button class="btn primary" data-a="rem|1">\u2713 Remembered</button></div>'; } break;
-      case 'rem': if (S && !S.ans) { var okk = parts[0] === '1'; var cc = S.list[S.i]; rec(cc, okk, S.rms || (Date.now() - S.cs)); S.ans = true; S.nAns++; S.ms += (S.rms || 0); S.rms = 0; if (okk) S.ok++; else { S.bad++; S.wrong.push(cc.id); } nextCard(); } break;
+      case 'rem': if (S && !S.ans) { var okk = parts[0] === '1'; var cc = S.list[S.i]; rec(cc, okk, S.rms || (Date.now() - S.cs)); S.ans = true; S.nAns++; S.ms += (S.rms || 0); S.rms = 0; if (okk) S.ok++; else { S.bad++; S.wrong.push(cc.id); } S.streak = okk ? (S.streak || 0) + 1 : 0; if (okk && S.streak >= 3 && S.streak % 3 === 0) fx('streak'); nextCard(); } break;
       case 'chk': if (S && !S.ans) { var inp = $('#tk-in'), v = parseNum(inp ? inp.value : ''); if (v === null) { toast('Type a number'); break; } var cur = S.list[S.i]; answer(v === cur.v, inp.value, false); } break;
       case 'giveup': answer(false, null, false); break;
       case 'next': nextCard(); break;
@@ -451,6 +469,7 @@
       var t = e.target.closest('[data-a]');
       if (!t) { var an = e.target.closest('.tk-ans'); if (an && cfg.hide) { an.classList.toggle('on'); } return; }
       var a = t.getAttribute('data-a'), i = a.indexOf('|');
+      if (!/^(chk|rem|reveal|flip|giveup)/.test(a)) fx('tap');
       A(i < 0 ? a : a.slice(0, i), i < 0 ? '' : a.slice(i + 1), t);
     });
     body.addEventListener('input', function (e) { if (e.target.id === 'tk-fs') { fq = e.target.value; $('#tk-flist').innerHTML = fmList(); } });

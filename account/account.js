@@ -47,6 +47,12 @@
     try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if ((k.indexOf('sqx_') === 0 || k.indexOf('qbtk_') === 0) && k !== 'sqx_lastError' && k !== 'sqx_lastPractice') o[k] = localStorage.getItem(k); } } catch (e) {}
     return o;
   }
+  function normSnap(o) {
+    if (!window.QBIds || !o) return o;
+    var out = {}, k;
+    for (k in o) out[k] = (k.indexOf('sqx_') === 0 && window.QBIds.names.indexOf(k.slice(4)) >= 0) ? window.QBIds.normStore(k.slice(4), o[k]) : o[k];
+    return out;
+  }
   function hash(o) { var s = JSON.stringify(Object.keys(o).sort().map(function (k) { return [k, o[k]]; })), h = 5381, i; for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
 
   /* ---------- sync ---------- */
@@ -55,7 +61,8 @@
     busy = true; paint();
     return token().then(function (tok) {
       return call('/rest/v1/user_data?select=data,updated_at&user_id=eq.' + sess.id, { headers: hdr(tok) }).then(function (rows) {
-        var local = snapshot(), remote = rows && rows[0] && rows[0].data, merged = local, changed = false;
+        var local = normSnap(snapshot()), remote = rows && rows[0] && rows[0].data, merged = local, changed = false;
+        if (remote && remote.keys) remote = { keys: normSnap(remote.keys), t: remote.t, dev: remote.dev };
         if (remote && remote.keys) {
           var pr = remote.dev !== meta.dev && (remote.t || 0) > (meta.lastPush || 0);
           merged = MG.merge(local, remote.keys, pr);

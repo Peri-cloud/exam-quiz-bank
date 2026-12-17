@@ -1,7 +1,8 @@
 /* Maths Toolkit styles - use the app's own theme variables */
 #scr-toolkit .content{gap:12px}
 .tk-hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(140deg,#4f46e5,#7c3aed 55%,#9333ea);box-shadow:0 10px 26px rgba(93,63,211,.3)}
-.tk-hero h2{margin:0 0 4px;font-size:19px}
+.tk-hero h2{margin:0 0 4px;font-size:19px;padding-right:84px}
+.tk-hero p{padding-right:84px}
 .tk-hero p{margin:0;font-size:13px;opacity:.9}
 .tk-hs{display:flex;gap:18px;margin-top:10px;font-size:12px}
 .tk-hs b{display:block;font-size:19px}

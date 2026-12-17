@@ -13,6 +13,7 @@ jobs:
       - run: node tests/check.js
       - run: node tests/toolkit-check.js
       - run: node tests/account-check.js
+      - run: node tests/ids-check.js
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -27,7 +28,7 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           mkdir www
           cp ../index.html ../manifest.webmanifest ../sw.js ../icon-192.png ../icon-512.png www/
-          cp -r ../toolkit ../account www/
+          cp -r ../toolkit ../account ../ui www/
           npx cap init "Exam Quiz Bank" com.perikaran.quizbank --web-dir www
           npx cap add android
           # app icon from our PNG

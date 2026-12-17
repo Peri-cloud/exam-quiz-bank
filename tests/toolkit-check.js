@@ -2,7 +2,7 @@
 const fs = require('fs'), cp = require('child_process');
 let fails = 0; const fail = (m) => { if (fails < 25) console.error('FAIL:', m); fails++; };
 const ok = (c, m) => { if (!c) fail(m); };
-for (const f of ['toolkit/toolkit.js', 'toolkit/tk-math.js', 'toolkit/tk-data.js']) {
+for (const f of ['toolkit/toolkit.js', 'toolkit/tk-math.js', 'toolkit/tk-data.js', 'ui/fx.js']) {
   try { cp.execFileSync('node', ['--check', f], { stdio: 'pipe' }); console.log('syntax ok', f); }
   catch (e) { fail('syntax error in ' + f + ': ' + String(e.stderr).slice(0, 400)); }
 }
@@ -40,5 +40,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 for (const id of ['tk-body', 'tk-title', 'tk-back', 'card-tk', 'scr-toolkit']) ok(html.indexOf('id="' + id + '"') > 0, 'missing #' + id);
 const sw = fs.readFileSync('sw.js', 'utf8');
 for (const f2 of ['toolkit/toolkit.css', 'toolkit/tk-math.js', 'toolkit/tk-data.js', 'toolkit/toolkit.js']) { ok(sw.indexOf(f2) > 0, 'sw.js does not cache ' + f2); ok(fs.existsSync(f2), 'missing ' + f2); }
+for (const f3 of ['ui/fx.js', 'ui/fx.css']) { ok(sw.indexOf(f3) > 0, 'sw.js does not cache ' + f3); ok(fs.existsSync(f3), 'missing ' + f3); }
+ok(html.includes('ui/fx.js') && html.includes('ui/fx.css'), 'fx not linked');
 console.log('toolkit checks done, failures:', fails);
 process.exit(fails ? 1 : 0);

@@ -13,3 +13,11 @@
 
 ## 2.3.1
 - Exit confirmation on back button at home; sync when app goes to background or closes
+
+## 2.4.0
+- Synthesized sound set (soft bell, low tone, tap, completion), sound on by default and in the Toolkit
+- Motion polish: screen/list entrance, wrong-answer shake, correct glow, sheet slide, confetti on 80%+ sessions, score count-up
+- Toolkit home: mastery ring, quick drill, SVG icons, in-a-row streak
+
+## 2.5.0
+- Permanent test IDs; saved progress, bookmarks, review, part choice and last practice no longer depend on list position; one-time upgrade of old saves with backup (sqx_backup_pre_ids); cloud sync normalises old keys
