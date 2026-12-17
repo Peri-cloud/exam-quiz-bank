@@ -515,6 +515,9 @@ mark{background:rgba(245,158,11,.38);color:inherit;border-radius:4px;padding:0 2
 .dots i.l3{background:#fff}
 .hint{display:flex;gap:10px;align-items:center;background:var(--warnSoft);border:1px solid var(--warn);border-radius:14px;padding:10px 12px;font-size:13px}
 .hint .chip{margin-left:auto;min-height:32px;padding:4px 12px}
+.tkhome{background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;border-color:transparent!important;color:#fff!important}
+.tkhome b,.tkhome small,.tkhome .chev,.tkhome .res-ic{color:#fff!important}
+.tkhome .res-ic{background:rgba(255,255,255,.2)!important}
 </style>
 </head>
 <body>
@@ -560,6 +563,7 @@ mark{background:rgba(245,158,11,.38);color:inherit;border-radius:4px;padding:0 2
       </button>
     </div>
 
+    <button class="resume tkhome" id="card-tk"><span class="res-ic" data-icon="book"></span><span class="res-tx"><b>Maths Toolkit</b><small>Formula book &middot; shortcuts &middot; Vedic maths &middot; number memory</small></span><span class="chev" data-icon="chev"></span></button>
     <button class="resume" id="card-daily"><span class="res-ic" data-icon="star"></span><span class="res-tx"><b id="dl-t">Daily Practice</b><small id="dl-s">20 fresh questions every day</small></span><span class="chev" data-icon="chev"></span></button>
     <button class="resume" id="card-mix"><span class="res-ic" data-icon="timer"></span><span class="res-tx"><b data-i18n="mixTitle">Mixed mock</b><small data-i18n="mixCardS">Random timed test from your current filters</small></span><span class="chev" data-icon="chev"></span></button>
     <div class="sec-h"><h2 data-i18n="allTopics">All topics</h2></div>
@@ -787,6 +791,16 @@ mark{background:rgba(245,158,11,.38);color:inherit;border-radius:4px;padding:0 2
       <div class="srow"><span id="st-about"></span></div>
     </div>
   </div>
+</section>
+
+<!-- ============ MATHS TOOLKIT ============ -->
+<section class="screen" id="scr-toolkit">
+  <header class="appbar">
+    <button class="icon-btn" id="tk-back" aria-label="Back" data-icon="left"></button>
+    <b class="btitle" id="tk-title">Maths Toolkit</b>
+    <span class="sp40"></span>
+  </header>
+  <div class="content" id="tk-body"></div>
 </section>
 
 <!-- ============ PALETTE ============ -->
@@ -1129,7 +1143,7 @@ function gzipInflate(data) {
 if (typeof module !== 'undefined' && module.exports) { module.exports = { gzipInflate: gzipInflate }; }
 </script>
 <script>
-window.__QB_VER='2.1.0';
+window.__QB_VER='2.2.0';
 (function(){
   function note(m){try{localStorage.setItem('sqx_lastError',JSON.stringify({m:String(m).slice(0,300),t:Date.now()}));}catch(e){}}
   window.addEventListener('error',function(e){note(e.message);var t=document.getElementById('toast');if(t){t.textContent='Something went wrong. Your progress is safe.';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}});
@@ -1521,6 +1535,11 @@ window.__QB_VER='2.1.0';
   function renderTestList() {
     var wrap = $('#test-list'), q = query.trim().toLowerCase();
     wrap.innerHTML = '';
+    if (catSel === 0 && !q) {
+      var tkb = document.createElement('button'); tkb.className = 'titem';
+      tkb.innerHTML = '<b>\u2211 Maths Toolkit</b>&nbsp;&mdash; formulas, shortcuts, Vedic maths, number memory';
+      tkb.onclick = function () { openToolkit(); }; wrap.appendChild(tkb);
+    }
     var shown = 0;
     M.forEach(function (m, tid) {
       if (!passEY(m)) return;
@@ -2229,13 +2248,14 @@ window.__QB_VER='2.1.0';
     navPushed = false;
     if (document.querySelector('.modal.open')) closeModals();
     else if (current === 'quiz') exitQuiz(false);
+    else if (current === 'toolkit' && window.TK && window.TK.back()) { /* handled inside the toolkit */ }
     else if (current !== 'home') { go('home'); updateHome(); }
     if (current !== 'home' && !navPushed) {
       try { window.history.pushState({ qb: 1 }, ''); navPushed = true; } catch (e) {}
     }
   }
   function paintNav(name) {
-    var show = ['home', 'search', 'settings', 'list'].indexOf(name) >= 0;
+    var show = ['home', 'search', 'settings', 'list', 'toolkit'].indexOf(name) >= 0;
     document.body.classList.toggle('navon', show);
     var tab = name === 'list' ? (L && L.kind === 'bookmarks' ? 'saved' : '') : name;
     $$('#bnav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
@@ -2464,7 +2484,7 @@ window.__QB_VER='2.1.0';
   }
   function exportData() {
     var o = {};
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('sqx_') === 0) o[k] = localStorage.getItem(k); } } catch (e) {}
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('sqx_') === 0 || k.indexOf('qbtk_') === 0) o[k] = localStorage.getItem(k); } } catch (e) {}
     var txt = JSON.stringify({ app: 'quizbank', v: 2, at: new Date().toISOString(), data: o });
     var name = 'quizbank-backup-' + dayKey() + '.json';
     try {
@@ -2483,14 +2503,45 @@ window.__QB_VER='2.1.0';
       try {
         var j = JSON.parse(fr.result);
         if (!j || !j.data) throw new Error('bad');
-        for (var k in j.data) { if (k.indexOf('sqx_') === 0) localStorage.setItem(k, j.data[k]); }
+        for (var k in j.data) { if (k.indexOf('sqx_') === 0 || k.indexOf('qbtk_') === 0) localStorage.setItem(k, j.data[k]); }
         toast(nt('impOk')); setTimeout(function () { location.reload(); }, 700);
       } catch (e) { toast(nt('impBad')); }
     };
     fr.readAsText(file);
   }
 
+  /* ---- Maths Toolkit loader (files are loaded on first use, cached by the service worker) ---- */
+  var tkState = 0, tkCbs = [];
+  function loadScript(src, cb) {
+    var s = document.createElement('script'); s.src = src; s.charset = 'utf-8';
+    s.onload = function () { cb(); }; s.onerror = function () { cb(new Error('load')); };
+    document.head.appendChild(s);
+  }
+  function loadTK(cb) {
+    if (window.TK) { cb(); return; }
+    tkCbs.push(cb); if (tkState) return; tkState = 1;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'toolkit/toolkit.css'; document.head.appendChild(l);
+    function fail() { tkState = 0; tkCbs = []; toast('Maths Toolkit files not found'); }
+    loadScript('toolkit/tk-math.js', function (e) { if (e) return fail();
+      loadScript('toolkit/tk-data.js', function (e2) { if (e2) return fail();
+        loadScript('toolkit/toolkit.js', function (e3) {
+          if (e3 || !window.TK) return fail();
+          tkState = 2; var q = tkCbs; tkCbs = []; q.forEach(function (f) { f(); });
+        }); }); });
+  }
+  function openToolkit(deep) { loadTK(function () { go('toolkit'); window.TK.open(deep); }); }
+
   function initV2() {
+    window.QB = {
+      go: go, toast: toast,
+      home: function () { go('home'); updateHome(); },
+      openTests: function (kw) {
+        query = kw || ''; catSel = 0; examSel = 'all'; yearSel = 'all';
+        var si = $('#search-inp'); if (si) si.value = query;
+        go('home'); renderEY(); renderCats(); renderTestList();
+      }
+    };
+    $('#card-tk').onclick = function () { openToolkit(); };
     applyFont(); applyNT();
     var tabs = {
       home: function () { go('home'); updateHome(); },

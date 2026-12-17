@@ -1,0 +1,57 @@
+/* Maths Toolkit styles - use the app's own theme variables */
+#scr-toolkit .content{gap:12px}
+.tk-hero{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(140deg,#4f46e5,#7c3aed 55%,#9333ea);box-shadow:0 10px 26px rgba(93,63,211,.3)}
+.tk-hero h2{margin:0 0 4px;font-size:19px}
+.tk-hero p{margin:0;font-size:13px;opacity:.9}
+.tk-hs{display:flex;gap:18px;margin-top:10px;font-size:12px}
+.tk-hs b{display:block;font-size:19px}
+.tk-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tk-tile{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow);min-height:92px}
+.tk-tile:active{transform:scale(.97)}
+.tk-tile b{font-size:14.5px}
+.tk-tile small{color:var(--mut);font-size:12px;line-height:1.35}
+.tk-tile .em{font-size:20px}
+.tk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;font-weight:700}
+.tk-row small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.tk-list{display:flex;flex-direction:column;gap:8px}
+.tk-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tk-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:800;margin:6px 0 -2px}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.tk-cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.tk-cell b{font-size:13px;color:var(--mut)}
+.tk-cell span{font-weight:800;font-size:15px}
+.tk-hide .tk-ans:not(.on){filter:blur(7px);cursor:pointer;user-select:none}
+.tk-ans{transition:filter .15s}
+.tk-table{width:100%;border-collapse:collapse;font-size:14px}
+.tk-table td,.tk-table th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tk-table th{color:var(--mut);font-size:12px}
+details.tk-fm,details.tk-d{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0}
+details.tk-fm>summary,details.tk-d>summary{list-style:none;cursor:pointer;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+details>summary::-webkit-details-marker{display:none}
+.tk-fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55}
+.tk-expr{background:var(--priSoft);border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.tk-k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:800}
+.tk-ex{background:var(--card2);border-radius:12px;padding:10px 12px}
+.tk-ex p{margin:4px 0}
+.tk-trap{background:var(--warnSoft);border:1px solid var(--warn);border-radius:12px;padding:8px 11px;font-size:13px}
+.tk-btns{display:flex;gap:8px;flex-wrap:wrap}
+.tk-sec{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:6px}
+.tk-sec h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.tk-sec p{margin:0;line-height:1.6}
+.tk-steps{margin:4px 0 0;padding-left:20px;line-height:1.7}
+.tk-in{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-size:18px;font-weight:700}
+.tk-in:focus{outline:none;border-color:var(--pri)}
+.tk-prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+.tk-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .25s}
+.tk-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk-clock{margin-left:auto;font-weight:800;color:var(--pri)}
+.tk-q{font-size:26px;font-weight:800;text-align:center;padding:26px 8px;line-height:1.4;overflow-wrap:anywhere}
+.tk-q.long{font-size:17px;text-align:left}
+.tk-a{background:var(--okSoft);border:1.5px solid var(--ok);border-radius:14px;padding:13px;font-weight:800;font-size:17px;text-align:center;overflow-wrap:anywhere}
+.tk-a.long{font-size:15px;text-align:left}
+.tk-a.bad{background:var(--badSoft);border-color:var(--bad)}
+.tk-flip{width:100%;min-height:120px;border-radius:18px;border:2px dashed var(--line);background:var(--card2);font-weight:800;color:var(--mut)}
+.tk-score{font-size:46px;font-weight:900;text-align:center;color:var(--pri)}
+.tk-muted{color:var(--mut);font-size:13px}
+.tk-field{display:flex;flex-direction:column;gap:6px}
+.btn.big{min-height:54px}
