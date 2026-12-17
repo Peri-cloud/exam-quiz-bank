@@ -1,6 +1,6 @@
 const fs = require('fs'), cp = require('child_process');
 let fails = 0; const ok = (c, m) => { if (!c) { console.error('FAIL:', m); fails++; } };
-for (const f of ['account/account.js', 'account/sync-merge.js', 'account/config.js']) {
+for (const f of ['account/account.js', 'account/sync-merge.js', 'account/config.js', 'account/exit.js']) {
   try { cp.execFileSync('node', ['--check', f], { stdio: 'pipe' }); console.log('syntax ok', f); } catch (e) { ok(false, 'syntax ' + f + String(e.stderr).slice(0, 300)); }
 }
 const M = require('../account/sync-merge.js');
@@ -21,4 +21,6 @@ const sql = fs.readFileSync('supabase/schema.sql', 'utf8');
 ok(/enable row level security/.test(sql) && /auth\.uid\(\) = user_id/.test(sql) && /delete_my_account/.test(sql), 'schema rules');
 const cfg = fs.readFileSync('account/config.js', 'utf8'); ok(!/service_role|sb_secret/.test(cfg), 'secret key in config!');
 const html = fs.readFileSync('index.html', 'utf8'); ok(html.includes('account/account.js') && fs.readFileSync('sw.js', 'utf8').includes('account/account.js'), 'wiring');
+ok(html.includes('account/exit.js') && fs.readFileSync('sw.js', 'utf8').includes('account/exit.js'), 'exit wiring');
+ok(/flush:/.test(fs.readFileSync('account/account.js', 'utf8')), 'flush exported');
 console.log('account checks done, failures:', fails); process.exit(fails ? 1 : 0);

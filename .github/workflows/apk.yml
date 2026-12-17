@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           mkdir www
           cp ../index.html ../manifest.webmanifest ../sw.js ../icon-192.png ../icon-512.png www/
           cp -r ../toolkit ../account www/

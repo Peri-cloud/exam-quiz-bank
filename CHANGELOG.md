@@ -10,3 +10,6 @@
 
 ## 2.3.0
 - Optional account (email + password) with progress sync via Supabase; delete account; privacy policy updated
+
+## 2.3.1
+- Exit confirmation on back button at home; sync when app goes to background or closes

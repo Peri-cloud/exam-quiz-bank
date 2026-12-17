@@ -162,5 +162,5 @@
     window.addEventListener('online', function () { if (sess) sync(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.QBAccount = { open: open, sync: function () { return sync(true); }, signedIn: function () { return !!sess; } };
+  window.QBAccount = { flush: function () { return sync(false); }, open: open, sync: function () { return sync(true); }, signedIn: function () { return !!sess; } };
 })();
