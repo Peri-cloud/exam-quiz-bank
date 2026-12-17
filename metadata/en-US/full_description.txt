@@ -1,0 +1,8 @@
+Offline MCQ practice app for competitive exams.
+
+* Daily Practice with streak tracking
+* Mixed mock tests and chapter-wise practice
+* Fast search across questions, options and solutions (English and Hindi)
+* Bookmarks and a review list for mistakes
+* Dark mode, adjustable text size, backup and restore
+* Works fully offline. No ads, no tracking, no account.

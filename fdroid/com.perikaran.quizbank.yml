@@ -1,0 +1,24 @@
+# DRAFT F-Droid metadata. Needs a public source repo and a data-free build.
+Categories:
+  - Science & Education
+License: MIT
+AuthorName: Perikaran
+SourceCode: https://github.com/Peri-cloud/exam-quiz-bank
+IssueTracker: https://github.com/Peri-cloud/exam-quiz-bank/issues
+AutoName: Exam Quiz Bank
+
+RepoType: git
+Repo: https://github.com/Peri-cloud/exam-quiz-bank.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: android/app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1
