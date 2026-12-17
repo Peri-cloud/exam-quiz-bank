@@ -162,9 +162,17 @@
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     paint();
     new MutationObserver(function () { if (!$('#qa-card')) paint(); }).observe(document.body, { childList: true, subtree: true });
+    /* auto-sync: a few seconds after any progress change (answers, bookmarks, streak, Toolkit) */
+    var dt = null, orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      orig.call(this, k, v);
+      if (sess && !busy && this === window.localStorage && /^(sqx_|qbtk_)/.test(k) && k !== 'sqx_lastError' && k !== 'sqx_lastPractice') {
+        clearTimeout(dt); dt = setTimeout(function () { sync(false); }, 8000);
+      }
+    };
     if (sess) { setTimeout(function () { sync(false); }, 2500); }
     else if (!lget('qbauth_skip', 0)) { setTimeout(function () { if (!lget('qbauth_skip', 0) && !sess) open('in'); }, 3500); }
-    setInterval(function () { if (sess && !document.hidden) sync(false); }, 120000);
+    setInterval(function () { if (sess && !document.hidden) sync(false); }, 60000);
     document.addEventListener('visibilitychange', function () { if (document.hidden && sess) sync(false); });
     window.addEventListener('online', function () { if (sess) sync(false); });
   }

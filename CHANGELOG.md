@@ -24,3 +24,6 @@
 
 ## 2.6.0
 - Question data split into data/<EXAM>-<YEAR>.js packs loaded on demand; index.html is now small; tools/add_pack.py validates and adds questions
+
+## 2.7.0
+- Auto-sync 8 s after any progress change; periodic sync every 60 s
