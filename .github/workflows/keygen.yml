@@ -1,0 +1,25 @@
+name: Create signing key (run once)
+on: workflow_dispatch
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Generate keystore
+        run: |
+          PASS=$(openssl rand -hex 12)
+          keytool -genkeypair -v -keystore quizbank.jks -alias quizbank -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=Exam Quiz Bank, O=Perikaran, C=IN"
+          base64 -w0 quizbank.jks > keystore_base64.txt
+          printf 'KEYSTORE_PASSWORD=%s\n' "$PASS" > secrets_to_add.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signing-key-KEEP-PRIVATE
+          path: |
+            quizbank.jks
+            keystore_base64.txt
+            secrets_to_add.txt
+          retention-days: 1
