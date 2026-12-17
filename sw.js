@@ -1,4 +1,4 @@
-const C='quizbank-7a737289';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','toolkit/toolkit.css','toolkit/tk-math.js','toolkit/tk-data.js','toolkit/toolkit.js','account/account.css','account/config.js','account/sync-merge.js','account/account.js','account/exit.js','ui/fx.js','ui/fx.css','ui/ids.js'])))});
+const C='quizbank-5e0c2e5c';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','toolkit/toolkit.css','toolkit/tk-math.js','toolkit/tk-data.js','toolkit/toolkit.js','account/account.css','account/config.js','account/sync-merge.js','account/account.js','account/exit.js','ui/fx.js','ui/fx.css','ui/ids.js','data/manifest.js','data/RRB-2024.js','data/RRB-2025.js','data/SSC-2025.js','data/SSC-2026.js'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(n=>{const c=n.clone();caches.open(C).then(x=>x.put(e.request,c));return n})))});

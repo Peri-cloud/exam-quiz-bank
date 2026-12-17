@@ -28,7 +28,7 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           mkdir www
           cp ../index.html ../manifest.webmanifest ../sw.js ../icon-192.png ../icon-512.png www/
-          cp -r ../toolkit ../account ../ui www/
+          cp -r ../toolkit ../account ../ui ../data www/
           npx cap init "Exam Quiz Bank" com.perikaran.quizbank --web-dir www
           npx cap add android
           # app icon from our PNG

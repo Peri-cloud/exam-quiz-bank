@@ -21,3 +21,6 @@
 
 ## 2.5.0
 - Permanent test IDs; saved progress, bookmarks, review, part choice and last practice no longer depend on list position; one-time upgrade of old saves with backup (sqx_backup_pre_ids); cloud sync normalises old keys
+
+## 2.6.0
+- Question data split into data/<EXAM>-<YEAR>.js packs loaded on demand; index.html is now small; tools/add_pack.py validates and adds questions

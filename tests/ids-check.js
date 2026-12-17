@@ -3,7 +3,7 @@ const fs = require('fs'), cp = require('child_process');
 let fails = 0; const ok = (c, m) => { if (!c) { if (fails < 20) console.error('FAIL:', m); fails++; } };
 try { cp.execFileSync('node', ['--check', 'ui/ids.js'], { stdio: 'pipe' }); } catch (e) { ok(false, 'syntax ui/ids.js'); }
 const H = fs.readFileSync('index.html', 'utf8'); const a = H.indexOf('window.BANK=') + 12, b = H.indexOf(';</script>', a);
-const B = JSON.parse(H.slice(a, b)); const M = B.m;
+const mt = fs.readFileSync('data/manifest.js', 'utf8'); const B = JSON.parse(mt.slice(mt.indexOf('=') + 1).trim().replace(/;$/, '')); const M = B.m;
 ok(M.every(m => typeof m[6] === 'string' && /^t[0-9a-f]{8}$/.test(m[6])), 'every test needs a permanent id (run tools/stable_ids.py)');
 ok(new Set(M.map(m => m[6])).size === M.length, 'duplicate test ids');
 ok(Array.isArray(B.lo) && B.lo.length >= 840, 'frozen legacy order missing');
